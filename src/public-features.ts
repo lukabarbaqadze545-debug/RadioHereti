@@ -76,3 +76,19 @@ function formatPreview(brand: BrandId, format: string) {
     <span>${format === 'audio' ? 'აუდიო განთავსება პროგრამებს შორის' : format === 'sponsor' ? 'სპონსორის მოხსენიება პროგრამის გვერდზე' : 'დემოკამპანიის ვიზუალური ბანერი'}</span></div>
     ${format === 'audio' ? waveform() : `<img src="${image(brand)}" alt="">`}</div>`
 }
+
+function engagementSection(brand: BrandId) {
+  const data = activities[brand]
+  const activity = activityFor(brand)
+  const popular = [...articlesFor(brand)].sort((a,b) => (activity.views[b.id] ?? 0) - (activity.views[a.id] ?? 0)).slice(0,3)
+  return `<div class="section-title"><h2>პოპულარული მასალები</h2><span class="section-note">${Object.values(activity.views).some(Boolean) ? 'ამ ბრაუზერში გახსნების მიხედვით' : 'სარედაქციო შერჩევა · დემო'}</span></div>
+    <ol class="popular-list">${popular.map(article => `<li><a class="text-link" href="${articleHref(article)}">${escapeHtml(article.title)} ${icon('diagonal', 14)}</a>${activity.views[article.id] ? `<small>${activity.views[article.id]} გახსნა</small>` : ''}</li>`).join('')}</ol>
+    <div class="engagement-grid">
+      <form class="interaction-card" id="quiz-form"><h3>ქვიზი</h3><fieldset><legend>${data.question}</legend>
+        ${data.answers.map((answer,i) => `<label><input type="radio" name="choice" value="${i}" required ${activity.quiz === i ? 'checked' : ''} ${activity.quiz !== undefined ? 'disabled' : ''}> ${answer}</label>`).join('')}</fieldset>
+        ${activity.quiz === undefined ? '<button class="button button-outline" type="submit">პასუხის შემოწმება</button>' : `<p role="status"><strong>${activity.quiz === data.correct ? 'სწორია.' : 'სხვა პასუხია სწორი.'}</strong> ${data.reason}</p>`}</form>
+      <form class="interaction-card" id="poll-form"><h3>გამოკითხვა</h3><fieldset><legend>${data.poll}</legend>
+        ${data.choices.map((answer,i) => `<label><input type="radio" name="choice" value="${i}" required ${activity.vote === i ? 'checked' : ''} ${activity.vote !== undefined ? 'disabled' : ''}> ${answer}</label>`).join('')}</fieldset>
+        ${activity.vote === undefined ? '<button class="button button-outline" type="submit">ხმის მიცემა</button>' : `<p role="status"><strong>ხმა ჩათვლილია.</strong> ამ ბრაუზერის არჩევანი — ${data.choices[activity.vote]}.</p>`}</form>
+    </div>`
+}

@@ -74,9 +74,14 @@ type Status = typeof statuses[number]
 const packageKeys = ['digital', 'fm', 'mix'] as const
 type PackageKey = typeof packageKeys[number]
 type Tariff = { name: string; daily: number; description: string }
-type Brief = { brand: BrandId; goal: Goal; region: Region; days: number; budget: number; channels: Channel[] }
+const advertisers = {
+  culture: 'სატესტო კულტურის სივრცე', market: 'სატესტო ადგილობრივი ბაზარი', studio: 'სატესტო შემოქმედებითი სტუდია'
+} as const
+type Advertiser = keyof typeof advertisers
+type CampaignResults = { impressions: number; clicks: number; spots: number }
+type Brief = { advertiser?: Advertiser; brand: BrandId; goal: Goal; region: Region; days: number; budget: number; channels: Channel[] }
 type Quote = { key: PackageKey; name: string; cost: number; within: boolean; daily: number; regionFactor: number; goalFactor: number; fmBrands: BrandId[] }
-type Order = Brief & { id: string; status: Status; created: string; quote: Quote }
+type Order = Brief & { id: string; status: Status; created: string; confirmedOn?: string; results?: CampaignResults; quote: Quote }
 type Placement = { id: string; orderId: string; brand: BrandId; channel: Channel; date: string; time: string }
 type Partner = { id: string; name: string; region: Region; active: boolean }
 type Demo = { orders: Order[]; tariffs: Record<PackageKey, Tariff>; placements: Placement[]; partners: Partner[] }
@@ -124,7 +129,7 @@ function makeSeed(): Demo {
     { brand: 'hereti', status: 'განხილვაში', days: 5, goal: goals[2] }
   ]
   const orders: Order[] = examples.map(({ brand, status, days, goal }, i) => {
-    const brief = { ...defaultBrief(brand), days, goal, budget: 1500 }
+    const brief = { ...defaultBrief(brand), days, goal, budget: 1500, advertiser: (['culture', 'market', 'studio'] as const)[i % 3] }
     const created = new Date()
     created.setDate(created.getDate() - i)
     return { ...brief, id: 'HR-' + (1009 - i), status, created: created.toISOString(), quote: quoteFor(brief, baseTariffs) }

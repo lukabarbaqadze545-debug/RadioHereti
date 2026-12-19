@@ -39,5 +39,8 @@ const seedArticles: Article[] = brandIds.flatMap(brand => [
 ])
 const articleHref = (article: Article) => '#' + article.brand + '/article/' + article.id
 function articlesFor(brand: BrandId, published = true) {
-  return seedArticles.filter(item => item.brand === brand && (!published || item.published))
+  const overrides = editorialData().articles.filter(item => item.brand === brand)
+  const merged = new Map(seedArticles.filter(item => item.brand === brand).map(item => [item.id, item]))
+  for (const article of overrides) merged.set(article.id, article)
+  return [...merged.values()].filter(item => !published || item.published)
 }

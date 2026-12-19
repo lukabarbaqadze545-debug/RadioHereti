@@ -60,12 +60,12 @@ const stationHref = (brand: BrandId) => {
 const topbar = (active: BrandId | 'admin') => `<div class="network"><div class="shell network-inner">
   <a class="network-home" href="${stationHref('hereti')}" aria-label="მედიაჰოლდინგ ჰერეთის მთავარი">${icon('wave', 17)} <span>მედიაჰოლდინგი ჰერეთი</span></a>
   <nav class="network-links" aria-label="სადგურები">${brandIds.map(id => `<a href="${stationHref(id)}" ${active === id ? 'aria-current="page"' : ''}><i class="dot-${id}"></i>${brands[id].short}</a>`).join('')}</nav>
-  <a class="network-admin" href="${adminHref}" ${active === 'admin' ? 'aria-current="page"' : ''}>${icon('admin', 15)} <span>მართვის პანელი</span></a>
+  <a class="network-admin" href="${adminHref}" ${active !== 'admin' && onNetwork ? `data-metrics-link="${active}"` : ''} ${active === 'admin' ? 'aria-current="page"' : ''}>${icon('admin', 15)} <span>მართვის პანელი</span></a>
 </div></div>`
 const bottom = (brand: BrandId) => `<footer class="footer"><div class="shell footer-inner">
   <a class="station-brand" href="#${brand}">${logo(brand)} <span><b>${brands[brand].name}</b><small>მედიაჰოლდინგი ჰერეთი</small></span></a>
   <p>სადემონსტრაციო ეთერი და კონტენტი</p>
-  <a class="text-link" href="${adminHref}">მართვის პანელი ${icon('diagonal', 15)}</a>
+  <a class="text-link" href="${adminHref}" ${onNetwork ? `data-metrics-link="${brand}"` : ''}>მართვის პანელი ${icon('diagonal', 15)}</a>
 </div></footer>`
 
 function showNotice(message: string) {
@@ -120,6 +120,7 @@ function publicPage(id: BrandId) {
       <div class="section-title"><h2>${brand.section}</h2><span class="section-note">სადემონსტრაციო მასალები</span></div>
       ${discovery(id)}
     </section>
+    <section class="shell engagement-section" id="engagement">${engagementSection(id)}</section>
     <section class="schedule-area"><div class="shell broadcasting-grid">
       <div id="shows" class="broadcast-shows"><div class="section-title"><h2>გადაცემები</h2></div>
         <div class="show-list">${brand.shows.map((show, i) => `<button type="button" class="show-item" data-show="${i}"><span class="show-icon">${icon('radio', 20)}</span><span><b>${show.title}</b><small>${show.description}</small></span>${icon('diagonal', 17)}</button>`).join('')}</div>
@@ -161,7 +162,10 @@ async function togglePlay() {
   }
   audioStarting = true
   updatePlayer()
-  try { await audio.play() }
+  try {
+    await audio.play()
+    if (intent === audioIntent) recordActivity(target, entry => { entry.plays++ })
+  }
   catch { if (intent === audioIntent) showNotice('აუდიოს ჩართვა ვერ მოხერხდა. სცადე ხელახლა.') }
   finally {
     if (intent === audioIntent) {
@@ -195,6 +199,7 @@ function adForm(brand: BrandId) {
   openModal(`<div class="modal-head">${modalClose()}${demoTag()}<h2 id="modal-title">განათავსე რეკლამა</h2><p>მოთხოვნის წყარო — <strong>${brands[brand].name}</strong></p></div>
   <form id="ad-form" class="ad-form">
     <div class="fields-grid">
+      <label>სატესტო დამკვეთი<select name="advertiser">${Object.entries(advertisers).map(([id, label]) => option(id, label)).join('')}</select></label>
       <label>კამპანიის მიზანი<select name="goal">${goals.map(goal => option(goal)).join('')}</select></label>
       <label>რეგიონი<select name="region">${regions.map(region => option(region, region, brief!.region)).join('')}</select></label>
       <label>ბიუჯეტი (₾)<input name="budget" type="number" min="1" max="1000000" step="1" value="${brief.budget}" required></label>
@@ -212,7 +217,9 @@ function readBrief(form: HTMLFormElement, brand: BrandId): Brief | undefined {
   const fd = new FormData(form)
   const chosen = fd.getAll('channels') as Channel[]
   if (!chosen.length || Array.from(form.querySelectorAll('input')).some(input => !input.validity.valid)) return
-  return { brand, goal: fd.get('goal') as Goal, region: fd.get('region') as Region, days: Number(fd.get('days')), budget: Number(fd.get('budget')), channels: chosen }
+  const advertiser = fd.get('advertiser') as Advertiser
+  if (!Object.hasOwn(advertisers, advertiser)) return
+  return { brand, advertiser, goal: fd.get('goal') as Goal, region: fd.get('region') as Region, days: Number(fd.get('days')), budget: Number(fd.get('budget')), channels: chosen }
 }
 function renderQuote() {
   if (!brief) return
@@ -255,7 +262,10 @@ const tabs = [
   ['requests', 'მოთხოვნები', 'inbox'],
   ['tariffs', 'პაკეტები და ტარიფები', 'rates'],
   ['placements', 'განთავსების გეგმა', 'calendar'],
-  ['partners', 'რეგიონული პარტნიორები', 'people']
+  ['partners', 'რეგიონული პარტნიორები', 'people'],
+  ['editorial', 'კონტენტის მართვა', 'grid'],
+  ['engagement', 'ჩართულობა', 'wave'],
+  ['contracts', 'დამკვეთები და კონტრაქტები', 'calendar']
 ] as const satisfies readonly (readonly [string, string, Icon])[]
 type Tab = typeof tabs[number][0]
 const descriptions: Record<Tab, string> = {
@@ -263,7 +273,10 @@ const descriptions: Record<Tab, string> = {
   requests: 'გაფილტრე სატესტო მოთხოვნები და განაახლე კამპანიის სტატუსი.',
   tariffs: 'დღიური სატესტო ტარიფები ვებსაიტების კალკულატორებში გამოიყენება.',
   placements: 'დაგეგმე FM და ციფრული განთავსებები სატესტო კამპანიებისთვის.',
-  partners: 'რეგიონული პარტნიორების სატესტო სია და თანამშრომლობის სტატუსი.'
+  partners: 'რეგიონული პარტნიორების სატესტო სია და თანამშრომლობის სტატუსი.',
+  editorial: 'შექმენი ან განაახლე სადემონსტრაციო სტატია და შეამოწმე შესაბამის სადგურზე.',
+  engagement: 'გახსნები, მოსმენა, ქვიზები და გამოკითხვები ოთხი სადგურიდან.',
+  contracts: 'სატესტო დამკვეთების კამპანიები, მოქმედების ვადები და განახლების საჭიროება.'
 }
 
 function orderTable(orders: Order[], detailId = '') {
@@ -275,9 +288,10 @@ function orderTable(orders: Order[], detailId = '') {
 function orderDetail(order: Order) {
   return `<section class="dash-card order-detail" id="order-detail" tabindex="-1">
     <div class="panel-head"><div><span class="section-note">სატესტო მოთხოვნა</span><h2>${order.id} · ${brands[order.brand].name}</h2></div><a class="bare" href="#admin/requests" aria-label="მოთხოვნის დახურვა">${icon('close')}</a></div>
-    <dl class="detail-grid"><div><dt>მიზანი</dt><dd>${order.goal}</dd></div><div><dt>რეგიონი და პერიოდი</dt><dd>${order.region} · ${order.days} დღე</dd></div><div><dt>არხები</dt><dd>${order.channels.map(c => channelLabels[c]).join(' + ')}</dd></div><div><dt>ბიუჯეტი / შეთავაზება</dt><dd>${money(order.budget)} / ${money(order.quote.cost)}</dd></div>
+    <dl class="detail-grid"><div><dt>დამკვეთი</dt><dd>${advertiserLabel(order.advertiser)}</dd></div><div><dt>მიზანი</dt><dd>${order.goal}</dd></div><div><dt>რეგიონი და პერიოდი</dt><dd>${order.region} · ${order.days} დღე</dd></div><div><dt>არხები</dt><dd>${order.channels.map(c => channelLabels[c]).join(' + ')}</dd></div><div><dt>ბიუჯეტი / შეთავაზება</dt><dd>${money(order.budget)} / ${money(order.quote.cost)}</dd></div>
     ${order.quote.fmBrands.length ? `<div><dt>FM სადგურები</dt><dd>${order.quote.fmBrands.map(id => brands[id].name).join(', ')}</dd></div>` : ''}<div><dt>პაკეტი</dt><dd>${escapeHtml(order.quote.name)}</dd></div></dl>
     <form data-status-form class="inline-form"><input type="hidden" name="id" value="${order.id}"><label>კამპანიის სტატუსი<select name="status">${statuses.map(s => option(s, s, order.status)).join('')}</select></label><button type="submit" class="button primary">სტატუსის შენახვა</button><a href="#admin/placements/${order.id}" class="button button-outline">განთავსების დაგეგმვა ${icon('arrows', 15)}</a><button type="button" class="button button-outline" data-export="${order.id}">JSON ჩამოტვირთვა</button></form>
+    ${campaignPerformance(order)}
   </section>`
 }
 function ordersView(state: Demo, id: string) {
@@ -359,7 +373,7 @@ function dashboard(tab: Tab, id: string) {
   if (tab === 'placements' && !state.orders.some(o => o.id === selectedPlacementOrder)) {
     selectedPlacementOrder = state.orders.find(o => o.status !== 'გაუქმებული')?.id ?? ''
   }
-  const sections = { overview, requests: (d: Demo) => ordersView(d, id), tariffs: tariffsView, placements: placementView, partners: partnersView }
+  const sections = { overview, requests: (d: Demo) => ordersView(d, id), tariffs: tariffsView, placements: placementView, partners: partnersView, editorial: editorialView, engagement: engagementView, contracts: contractsView }
   return `${topbar('admin')}<div class="dashboard shell"><aside class="dash-side">
     <a href="#admin" class="dash-brand">${logo('hereti', 21)}<span><b>${deployment.manager ? 'Hereti Ads Manager' : 'ჰერეთის ქსელი'}</b><small>კომერციული მართვა</small></span></a>
     <nav aria-label="მართვის პანელის განყოფილებები">${tabs.map(([key, title, symbol]) => `<a href="#admin/${key}" ${tab === key ? 'aria-current="page"' : ''}>${icon(symbol, 19)} <span>${title}</span></a>`).join('')}</nav>
@@ -377,14 +391,42 @@ function currentRoute() {
 }
 function requestDestination(order: Order) {
   if (!onNetwork || deployment.manager) return '#admin/requests/' + order.id
-  return deployment.managerUrl + '#handoff=' + encodeURIComponent(JSON.stringify(exportRequest(order)))
+  const packet = { ...exportRequest(order), engagement: snapshotFor(order.brand) }
+  return deployment.managerUrl + '#handoff=' + encodeURIComponent(JSON.stringify(packet))
 }
 function acceptHandoff() {
   const hash = location.hash
-  if (!deployment.manager || !hash.startsWith('#handoff=')) return
+  if (!deployment.manager) {
+    if (!hash.startsWith('#editorial=')) return
+    let article: Article | undefined
+    try {
+      if (hash.length < 18000) article = transferArticle(JSON.parse(decodeURIComponent(hash.slice(11))))
+    } catch { /* A malformed transfer is rejected below. */ }
+    if (article && article.brand === deployment.brand) {
+      saveArticle(article)
+      history.replaceState(null, '', article.published ? articleHref(article) : '#' + article.brand + '/news')
+      showNotice('კონტენტის ცვლილება ამ ბრაუზერში აისახა.')
+    } else {
+      history.replaceState(null, '', '#' + deployment.brand + '/news')
+      showNotice('კონტენტის მიღება ვერ მოხერხდა.')
+    }
+    return
+  }
+  if (hash.startsWith('#insights=')) {
+    try {
+      if (hash.length < 1500) acceptSnapshot(JSON.parse(decodeURIComponent(hash.slice(10))))
+    } catch { /* Ignore a malformed analytics snapshot. */ }
+    history.replaceState(null, '', '#admin')
+    return
+  }
+  if (!hash.startsWith('#handoff=')) return
   let order: Order | undefined
   try {
-    if (hash.length < 16000) order = validateRequest(JSON.parse(decodeURIComponent(hash.slice(9))))
+    if (hash.length < 16000) {
+      const packet = JSON.parse(decodeURIComponent(hash.slice(9))) as RequestTransfer | null
+      order = validateRequest(packet)
+      if (order && packet?.engagement?.brand === order.brand) acceptSnapshot(packet.engagement)
+    }
   } catch { /* A malformed transfer is rejected below. */ }
   const incoming = order
   if (incoming && !loadDemo().orders.some(item => item.id === incoming.id)) {
@@ -404,6 +446,9 @@ function render(force = false) {
     if (changed && tab === 'placements') {
       editingPlacement = ''
       selectedPlacementOrder = loadDemo().orders.some(o => o.id === third) ? third : ''
+    }
+    if (changed && deployment.manager && tab === 'requests' && third) {
+      selectedBrand = loadDemo().orders.find(order => order.id === third)?.brand ?? selectedBrand
     }
     if (changed && tab === 'requests' && third && filterBrand + filterStatus) {
       filterBrand = ''
@@ -433,6 +478,9 @@ function render(force = false) {
     selectedBrand = brand
     document.body.dataset.theme = brand
     document.title = brands[brand].name + ' · სადემონსტრაციო ეთერი'
+    if (view === 'article' && changed && articlesFor(brand).some(item => item.id === third)) {
+      recordActivity(brand, entry => { entry.views[third] = (entry.views[third] ?? 0) + 1 })
+    }
     root.innerHTML = view === 'article' ? articlePage(brand, third) : view === 'advertise' ? offerPage(brand) : publicPage(brand)
     if (view === 'article') {
       const title = root.querySelector('h1')?.textContent
@@ -457,6 +505,12 @@ document.addEventListener('click', event => {
   const d = target.dataset
   const { third } = currentRoute()
   if (d.close !== undefined) modal.close()
+  if (d.metricsLink) target.setAttribute('href', deployment.managerUrl + '#insights=' + encodeURIComponent(JSON.stringify(snapshotFor(d.metricsLink as BrandId))))
+  if (d.editArticle) {
+    editorId = d.editArticle
+    render(true)
+    root.querySelector<HTMLElement>('#editor-article')?.focus()
+  }
   if (d.export) {
     const order = loadDemo().orders.find(item => item.id === d.export)
     if (order) {
@@ -565,6 +619,14 @@ async function importRequest(input: HTMLInputElement) {
 
 document.addEventListener('change', event => {
   const target = event.target as HTMLSelectElement
+  if (target.id === 'editor-brand' || target.id === 'editor-article') {
+    if (target.id === 'editor-brand') {
+      editorBrand = target.value as BrandId
+      editorId = ''
+    } else editorId = target.value
+    render(true)
+    root.querySelector<HTMLElement>('#' + target.id)?.focus()
+  }
   if (event.target instanceof HTMLInputElement && event.target.id === 'request-import') void importRequest(event.target)
   if (target.closest('#ad-form')) renderQuote()
   if (target.id === 'brand-filter' || target.id === 'status-filter') {
@@ -585,11 +647,51 @@ document.addEventListener('submit', event => {
   event.preventDefault()
   const data = new FormData(form)
   if (form.id === 'ad-form') sendRequest(form)
+  if (form.id === 'quiz-form' || form.id === 'poll-form') {
+    const choice = data.get('choice')
+    const value = Number(choice)
+    if (choice === null || !Number.isInteger(value) || value < 0 || value > 2) return
+    const key = form.id === 'quiz-form' ? 'quiz' : 'vote'
+    recordActivity(selectedBrand, entry => { entry[key] ??= value })
+    const section = root.querySelector<HTMLElement>('#engagement')!
+    section.innerHTML = engagementSection(selectedBrand)
+    const result = section.querySelector<HTMLElement>('#' + form.id + ' [role="status"]')
+    if (result) { result.tabIndex = -1; result.focus() }
+  }
+  if (form.id === 'editorial-form') {
+    const id = editorId || editorBrand + '-' + newId('AR').slice(3).toLowerCase()
+    const article = transferArticle({ id, brand: editorBrand, category: data.get('category'), image: data.get('image'), title: data.get('title'), body: data.get('body'), published: data.get('published') === 'live' })
+    if (!article) { showNotice('შეავსე სადემონსტრაციო სათაური და ტექსტი.'); return }
+    saveArticle(article)
+    editorId = article.id
+    render(true)
+    root.querySelector<HTMLElement>('#editorial-form button[type=submit]')?.focus()
+    showNotice('სადემონსტრაციო მასალა შენახულია.')
+  }
+  if (form.hasAttribute('data-performance-form')) {
+    const results = { impressions: Number(data.get('impressions')), clicks: Number(data.get('clicks')), spots: Number(data.get('spots')) }
+    if (results.clicks > results.impressions || Object.values(results).some(n => !Number.isInteger(n) || n < 0 || n > 1000000000)) {
+      showNotice('დაწკაპებების რაოდენობა ჩვენებებს არ უნდა აღემატებოდეს.')
+      return
+    }
+    updateDemo(draft => {
+      const order = draft.orders.find(o => o.id === data.get('id'))
+      if (order) order.results = results
+    })
+    render(true)
+    const details = root.querySelector<HTMLDetailsElement>('.performance')
+    if (details) details.open = true
+    details?.querySelector<HTMLElement>('button[type=submit]')?.focus()
+    showNotice('სატესტო შედეგები შენახულია.')
+  }
   if (form.hasAttribute('data-status-form')) {
     updateDemo(draft => {
       const order = draft.orders.find(o => o.id === data.get('id'))
       const status = data.get('status') as Status
-      if (order && statuses.includes(status)) order.status = status
+      if (order && statuses.includes(status)) {
+        if (status === 'დადასტურებული' && order.status !== status) order.confirmedOn ??= today()
+        order.status = status
+      }
     })
     render(true)
     root.querySelector<HTMLElement>('[data-status-form] button')?.focus()
