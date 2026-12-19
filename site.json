@@ -1,0 +1,11 @@
+{
+  "brand": "hereti",
+  "manager": false,
+  "title": "რადიო ჰერეთი · სადემონსტრაციო ეთერი",
+  "pages": {
+    "hereti": "https://hereti-radio-demo.vercel.app/",
+    "tbilisi": "https://tbilisi-radio-demo.vercel.app/",
+    "citrus": "https://citrusi-radio-demo.vercel.app/",
+    "relax": "https://relax-web-radio-demo.vercel.app/"
+  }
+}

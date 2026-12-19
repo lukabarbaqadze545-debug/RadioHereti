@@ -1,0 +1,13 @@
+{
+  "name": "hereti-radio-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit --strict --target ES2022 src/model.ts src/app.ts src/assets.d.ts src/transfer.ts",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}
