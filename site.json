@@ -7,5 +7,6 @@
     "tbilisi": "https://tbilisi-radio-demo.vercel.app/",
     "citrus": "https://citrusi.vercel.app/",
     "relax": "https://relax-web-radio-demo.vercel.app/"
-  }
+  },
+  "managerUrl": "https://hereti-radio-demo.vercel.app/ads-manager/index.html"
 }

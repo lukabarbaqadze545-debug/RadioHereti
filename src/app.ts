@@ -52,6 +52,7 @@ const statusBadge = (status: Status) => `<span class="status status-${statuses.i
 const demoTag = () => '<span class="demo-tag"><i></i> სადემონსტრაციო რეჟიმი</span>'
 const logo = (brand: BrandId, size = 24) => `<span class="brand-mark mark-${brand}">${icon('wave', size)}</span>`
 const onNetwork = Object.values(deployment.pages).some(url => url && new URL(url).origin === location.origin)
+const adminHref = onNetwork && !deployment.manager ? deployment.managerUrl : '#admin'
 const stationHref = (brand: BrandId) => {
   const page = deployment.pages[brand]
   return page && (deployment.manager || (onNetwork && brand !== deployment.brand)) ? page : '#' + brand
@@ -59,12 +60,12 @@ const stationHref = (brand: BrandId) => {
 const topbar = (active: BrandId | 'admin') => `<div class="network"><div class="shell network-inner">
   <a class="network-home" href="${stationHref('hereti')}" aria-label="მედიაჰოლდინგ ჰერეთის მთავარი">${icon('wave', 17)} <span>მედიაჰოლდინგი ჰერეთი</span></a>
   <nav class="network-links" aria-label="სადგურები">${brandIds.map(id => `<a href="${stationHref(id)}" ${active === id ? 'aria-current="page"' : ''}><i class="dot-${id}"></i>${brands[id].short}</a>`).join('')}</nav>
-  <a class="network-admin" href="#admin" ${active === 'admin' ? 'aria-current="page"' : ''}>${icon('admin', 15)} <span>მართვის პანელი</span></a>
+  <a class="network-admin" href="${adminHref}" ${active === 'admin' ? 'aria-current="page"' : ''}>${icon('admin', 15)} <span>მართვის პანელი</span></a>
 </div></div>`
 const bottom = (brand: BrandId) => `<footer class="footer"><div class="shell footer-inner">
   <a class="station-brand" href="#${brand}">${logo(brand)} <span><b>${brands[brand].name}</b><small>მედიაჰოლდინგი ჰერეთი</small></span></a>
   <p>სადემონსტრაციო ეთერი და კონტენტი</p>
-  <a class="text-link" href="#admin">მართვის პანელი ${icon('diagonal', 15)}</a>
+  <a class="text-link" href="${adminHref}">მართვის პანელი ${icon('diagonal', 15)}</a>
 </div></footer>`
 
 function showNotice(message: string) {
@@ -89,16 +90,19 @@ function player(brand: BrandId) {
     <div class="volume"><button class="bare" type="button" data-mute aria-label="ხმის გამორთვა">${icon('volume', 20)}</button><input type="range" min="0" max="100" value="${audio.muted ? 0 : audio.volume * 100}" aria-label="ხმის დონე" id="volume"></div>
   </div>`
 }
-function publicPage(id: BrandId) {
+function publicHeader(id: BrandId) {
   const brand = brands[id]
   return `${topbar(id)}<header class="station-header"><div class="shell station-inner">
     <a class="station-brand" href="#${id}">${logo(id)} <span><b>${brand.name}</b><small>${brand.format}</small></span></a>
     <nav class="site-nav" id="station-navigation" aria-label="სადგურის მენიუ">
       <a href="#${id}/news">${id === 'hereti' ? 'სიახლეები' : brand.section}</a><a href="#${id}/shows">გადაცემები</a><a href="#${id}/schedule">განრიგი</a>
     </nav>
-    <div class="station-actions"><button type="button" class="button button-outline station-ad" data-ad>${icon('ad', 17)} <span>განათავსე რეკლამა</span></button><button type="button" class="bare mobile-menu" data-menu aria-expanded="false" aria-controls="station-navigation" aria-label="მენიუ">${icon('menu')}</button></div>
-  </div></header>
-  <main id="main">
+    <div class="station-actions"><a class="button button-outline station-ad" href="#${id}/advertise">${icon('ad', 17)} <span>განათავსე რეკლამა</span></a><button type="button" class="bare mobile-menu" data-menu aria-expanded="false" aria-controls="station-navigation" aria-label="მენიუ">${icon('menu')}</button></div>
+  </div></header>`
+}
+function publicPage(id: BrandId) {
+  const brand = brands[id]
+  return `${publicHeader(id)}<main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-art" aria-hidden="true"><img src="${image(id)}" alt="" fetchpriority="high"></div>
       <div class="shell hero-inner">
@@ -114,10 +118,7 @@ function publicPage(id: BrandId) {
     <div class="shell player-shell">${player(id)}</div>
     <section id="news" class="shell content-section">
       <div class="section-title"><h2>${brand.section}</h2><span class="section-note">სადემონსტრაციო მასალები</span></div>
-      <div class="story-grid">${brand.cards.map((card, n) => `<button type="button" class="story" data-story="${n}">
-        <span class="story-image"><img src="${image(card.image)}" alt="" loading="lazy" width="480" height="303"></span>
-        <span class="story-body"><span class="eyebrow">${card.label}</span><span class="story-title">${card.title}</span><span class="story-icon">${icon('diagonal', 18)}</span></span>
-      </button>`).join('')}</div>
+      ${discovery(id)}
     </section>
     <section class="schedule-area"><div class="shell broadcasting-grid">
       <div id="shows" class="broadcast-shows"><div class="section-title"><h2>გადაცემები</h2></div>
@@ -125,7 +126,7 @@ function publicPage(id: BrandId) {
       </div>
       <div id="schedule" class="broadcast-schedule"><div class="section-title"><h2>განრიგი</h2><span class="section-note">თბილისის დრო · დემო</span></div><div id="schedule-content">${schedule(brand)}</div></div>
     </div></section>
-    <section class="shell commercial-wrap"><div class="commercial"><div><h2>განათავსე რეკლამა</h2><p>აირჩიე აუდიტორია, არხები და ბიუჯეტი. მიიღე სატესტო შეთავაზება და გააგზავნე მოთხოვნა.</p></div><button type="button" class="button primary" data-ad>კამპანიის აწყობა ${icon('arrows', 17)}</button></div></section>
+    <section class="shell commercial-wrap"><div class="commercial"><div><h2>განათავსე რეკლამა</h2><p>აირჩიე აუდიტორია, არხები და ბიუჯეტი. მიიღე სატესტო შეთავაზება და გააგზავნე მოთხოვნა.</p></div><a class="button primary" href="#${id}/advertise">სარეკლამო შეთავაზება ${icon('arrows', 17)}</a></div></section>
   </main>${bottom(id)}`
 }
 function updatePlayer() {
@@ -242,10 +243,10 @@ function sendRequest(form: HTMLFormElement) {
   const order: Order = { ...current, quote, id: newId('HR'), status: 'ახალი', created: new Date().toISOString() }
   updateDemo(draft => draft.orders.unshift(order))
   openModal(`<div class="modal-head success">${modalClose()}<div class="success-icon">${icon('check', 31)}</div>${demoTag()}
-    <h2 id="modal-title">მოთხოვნა მიღებულია</h2>
+    <h2 id="modal-title">სატესტო მოთხოვნა შექმნილია</h2>
     <p><strong>${order.id}</strong> · ${brands[current.brand].name}<br>${escapeHtml(quote.name)} · ${money(quote.cost)} · სატესტო</p>
     ${!storageAvailable ? '<p>ბრაუზერის შენახვა მიუწვდომელია. ჩანაწერი ხელმისაწვდომია გვერდის განახლებამდე.</p>' : ''}
-    <div class="form-end"><a class="button primary" href="#admin/requests/${order.id}" data-close>მოთხოვნის ნახვა პანელში ${icon('arrows', 17)}</a><button type="button" class="button button-outline" data-export="${order.id}">JSON ჩამოტვირთვა</button></div>
+    <div class="form-end"><a class="button primary" href="${requestDestination(order)}" data-close>მოთხოვნის ნახვა პანელში ${icon('arrows', 17)}</a><button type="button" class="button button-outline" data-export="${order.id}">JSON ჩამოტვირთვა</button></div>
   </div>`)
 }
 
@@ -374,7 +375,26 @@ function currentRoute() {
   const [first, second, third] = location.hash.slice(1).split('/')
   return { first, second, third: third ?? '' }
 }
+function requestDestination(order: Order) {
+  if (!onNetwork || deployment.manager) return '#admin/requests/' + order.id
+  return deployment.managerUrl + '#handoff=' + encodeURIComponent(JSON.stringify(exportRequest(order)))
+}
+function acceptHandoff() {
+  const hash = location.hash
+  if (!deployment.manager || !hash.startsWith('#handoff=')) return
+  let order: Order | undefined
+  try {
+    if (hash.length < 16000) order = validateRequest(JSON.parse(decodeURIComponent(hash.slice(9))))
+  } catch { /* A malformed transfer is rejected below. */ }
+  const incoming = order
+  if (incoming && !loadDemo().orders.some(item => item.id === incoming.id)) {
+    updateDemo(draft => draft.orders.unshift(incoming))
+  }
+  history.replaceState(null, '', incoming ? '#admin/requests/' + incoming.id : '#admin/requests')
+  if (!incoming) showNotice('სატესტო მოთხოვნის მიღება ვერ მოხერხდა.')
+}
 function render(force = false) {
+  acceptHandoff()
   const { first, second, third } = currentRoute()
   if (first === 'admin' || deployment.manager) {
     const tab = tabs.find(([key]) => key === second)?.[0] ?? 'overview'
@@ -400,7 +420,8 @@ function render(force = false) {
   }
 
   const brand = brandIds.includes(first as BrandId) ? first as BrandId : deployment.brand
-  const screen = 'public/' + brand
+  const view = second === 'article' || second === 'advertise' ? second : 'home'
+  const screen = ['public', brand, view, view === 'article' ? third : ''].join('/')
   const changed = currentScreen !== screen
   if (changed || force) {
     if (brand !== selectedBrand) {
@@ -412,7 +433,11 @@ function render(force = false) {
     selectedBrand = brand
     document.body.dataset.theme = brand
     document.title = brands[brand].name + ' · სადემონსტრაციო ეთერი'
-    root.innerHTML = publicPage(brand)
+    root.innerHTML = view === 'article' ? articlePage(brand, third) : view === 'advertise' ? offerPage(brand) : publicPage(brand)
+    if (view === 'article') {
+      const title = root.querySelector('h1')?.textContent
+      if (title) document.title = title + ' · ' + brands[brand].name
+    }
     updatePlayer()
     currentScreen = screen
   }
@@ -445,6 +470,20 @@ document.addEventListener('click', event => {
   }
   if (d.import !== undefined) root.querySelector<HTMLInputElement>('#request-import')?.click()
   if (d.ad !== undefined) adForm(selectedBrand)
+  if (d.category !== undefined) {
+    root.querySelector('[data-category][aria-pressed="true"]')?.setAttribute('aria-pressed', 'false')
+    target.setAttribute('aria-pressed', 'true')
+    refreshDiscovery()
+  }
+  if (d.allContent !== undefined) {
+    refreshDiscovery(true)
+    root.querySelector<HTMLElement>('#discover-results .story')?.focus()
+  }
+  if (d.format) {
+    root.querySelector('[data-format][aria-pressed="true"]')?.setAttribute('aria-pressed', 'false')
+    target.setAttribute('aria-pressed', 'true')
+    root.querySelector<HTMLElement>('#format-preview')!.innerHTML = formatPreview(selectedBrand, d.format)
+  }
   if (d.play !== undefined) void togglePlay()
   if (d.menu !== undefined) {
     const open = target.getAttribute('aria-expanded') !== 'true'
@@ -468,12 +507,9 @@ document.addEventListener('click', event => {
     content.innerHTML = schedule(brands[selectedBrand])
     content.querySelector<HTMLElement>(`[data-day="${d.day}"]`)?.focus()
   }
-  const brand = brands[selectedBrand]
-  if (d.story !== undefined || d.show !== undefined) {
-    const story = d.story !== undefined ? brand.cards[Number(d.story)] : undefined
-    const show = d.show !== undefined ? brand.shows[Number(d.show)] : undefined
-    const item = story ?? show
-    if (item) openModal(`<article class="modal-head story-detail">${modalClose()}${story ? `<img src="${image(story.image)}" alt="">` : ''}<span class="section-note">${story?.label ?? `სამუშაო დღეები · ${show!.time}`}</span><h2 id="modal-title">${item.title}</h2><p>${item.description}</p>${show ? '<button type="button" class="button primary" data-play>ეთერის მოსმენა</button>' : ''}</article>`)
+  if (d.show !== undefined) {
+    const show = brands[selectedBrand].shows[Number(d.show)]
+    if (show) openModal(`<article class="modal-head story-detail">${modalClose()}<span class="section-note">სამუშაო დღეები · ${show.time}</span><h2 id="modal-title">${show.title}</h2><p>${show.description}</p><button type="button" class="button primary" data-play>ეთერის მოსმენა</button></article>`)
     updatePlayer()
   }
   if (d.partner) {
@@ -497,6 +533,7 @@ document.addEventListener('click', event => {
 })
 document.addEventListener('input', event => {
   const target = event.target as HTMLInputElement
+  if (target.id === 'content-search') refreshDiscovery()
   if (target.id === 'volume') {
     const level = Number(target.value) / 100
     audio.volume = level

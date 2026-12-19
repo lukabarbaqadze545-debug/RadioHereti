@@ -24,10 +24,10 @@ const fonts = [
 ).join('\n')
 for (const key of ['sans-regular', 'sans-bold', 'serif-bold']) delete assets[key]
 
-const [model, transfer, app, styles, template, fontLicense] = await Promise.all([
-  read('src/model.ts'), read('src/transfer.ts'), read('src/app.ts'), read('src/styles.css'), read('src/index.html'), read('assets/NOTO-LICENSE.txt')
+const [model, transfer, editorial, features, app, styles, template, fontLicense] = await Promise.all([
+  read('src/model.ts'), read('src/transfer.ts'), read('src/editorial.ts'), read('src/public-features.ts'), read('src/app.ts'), read('src/styles.css'), read('src/index.html'), read('assets/NOTO-LICENSE.txt')
 ])
-const js = ts.transpileModule([model, transfer, app].join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022, removeComments: true } }).outputText
+const js = ts.transpileModule([model, transfer, editorial, features, app].join('\n'), { compilerOptions: { target: ts.ScriptTarget.ES2022, removeComments: true } }).outputText
 const html = template
   .replace(/<title>[^<]*<\/title>/, () => `<title>${site.title}</title>`)
   .replace('data-theme="hereti"', () => `data-theme="${site.manager ? 'admin' : site.brand}"`)
