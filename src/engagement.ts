@@ -47,7 +47,7 @@ function transferArticle(value: unknown): Article | undefined {
   const { id, brand, category, title, body, image, published } = item
   if (typeof id !== 'string' || !new RegExp('^' + brand + '-(?:[1-9]|[0-9a-z]{8})$').test(id)) return
   if (typeof title !== 'string' || !title.trim() || title.length > 90 || typeof body !== 'string' || !body.trim() || body.length > 1600) return
-  if (!image || ![brand, ...brands[brand].cards.map(card => card.image), ...extraArticles[brand].map(item => item[3])].includes(image) || typeof published !== 'boolean') return
+  if (!image || !(image === brand || seedArticles.some(article => article.brand === brand && article.image === image)) || typeof published !== 'boolean') return
   return { id, brand, category, title: title.trim(), body: body.trim(), image, published }
 }
 function saveArticle(article: Article) {

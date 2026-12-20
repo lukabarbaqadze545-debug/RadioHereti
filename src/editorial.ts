@@ -1,9 +1,30 @@
 const categories = {
   politics: 'პოლიტიკა', society: 'საზოგადოება', sport: 'სპორტი', music: 'მუსიკა',
-  culture: 'კულტურა', pop: 'პოპკულტურა', region: 'რეგიონული ამბები', fun: 'გასართობი'
+  culture: 'კულტურა', pop: 'პოპკულტურა', region: 'რეგიონი', fun: 'გასართობი',
+  news: 'ახალი ამბები', economy: 'ეკონომიკა', education: 'განათლება'
 } as const
 type Category = keyof typeof categories
 type Article = { id: string; brand: BrandId; category: Category; title: string; image: string; body: string; published: boolean }
+const municipalities = ['თელავი', 'გურჯაანი', 'ლაგოდეხი', 'ყვარელი', 'საგარეჯო', 'სიღნაღი', 'ახმეტა', 'დედოფლისწყარო'] as const
+type Municipality = typeof municipalities[number]
+type HeretiStory = { municipality?: Municipality; publishedAt: string; author: string }
+const heretiCategories = ['news', 'politics', 'society', 'economy', 'sport', 'culture', 'region', 'education'] as const satisfies readonly Category[]
+const regionalStories: readonly (readonly [Category, Municipality, string, string, string])[] = [
+  ['news', 'თელავი', 'ერთი დილა თელავის ბაზარში', 'passage', 'ბაზარი კარგი ადგილია იმის გასაგებად, როგორ იცვლება ადგილობრივი პროდუქტის არჩევანი სეზონიდან სეზონამდე. სიუჟეტის ესკიზი დილის მარშრუტს შემოსასვლელიდან მცირე დახლების რიგამდე მიჰყვება.\n\nრეპორტაჟისთვის შეიძლება შევადაროთ პროდუქტის წარმომავლობა, ტრანსპორტირების გზა და ის, რა დროს ურჩევნიათ მყიდველებს ბაზარში მისვლა.'],
+  ['economy', 'გურჯაანი', 'რას მოიცავს მცირე მარნის სეზონი?', 'vine', 'ვენახის მოვლიდან შეფუთვამდე მცირე მარნის ხარჯები წლის განმავლობაში იცვლება. ეს გზამკვლევი გამოყოფს სამუშაოს, მასალებისა და ტრანსპორტირების ხარჯებს.'],
+  ['education', 'ლაგოდეხი', 'როგორ დავიწყოთ სკოლის აუდიოდღიური?', 'studio', 'მოსწავლეები ირჩევენ თემას, ამზადებენ კითხვებს და თანხმობის შემდეგ იწერენ საკუთარ ინტერვიუებს. თითო ჩანაწერს შეიძლება ახლდეს მოკლე ტექსტი და თარიღი.'],
+  ['culture', 'ყვარელი', 'ყვარლის საოჯახო ფოტოარქივი', 'hereti', 'ოჯახური ფოტოალბომი ხშირად ინახავს ყოველდღიური ცხოვრების დეტალებს. ფოტოზე აღბეჭდილი ადგილის ამოცნობა და თარიღის დაზუსტება პატარა კვლევის დასაწყისია.'],
+  ['politics', 'საგარეჯო', 'როგორ წავიკითხოთ მუნიციპალური ბიუჯეტი?', 'studio', 'მუნიციპალური ბიუჯეტის კითხვისას ერთმანეთისგან გამოყავით დაგეგმილი თანხა და შესრულებული ხარჯი. დააკვირდით პროგრამის მიზანს, ვადებსა და შესრულების ანგარიშს.\n\nეს გზამკვლევი განკუთვნილია მუნიციპალური გადაწყვეტილებების გასაცნობად და იყენებს ზოგად მაგალითებს.'],
+  ['sport', 'სიღნაღი', 'როგორ მოვამზადოთ ფეხით გასავლელი მარშრუტი?', 'passage', 'მარშრუტის დაგეგმვა მანძილისა და აღმართების შეფასებით იწყება. გასეირნებამდე გადაამოწმეთ ამინდი, შეარჩიეთ შესაბამისი ფეხსაცმელი და დაგეგმეთ დასვენების ადგილები.'],
+  ['society', 'ახმეტა', 'რას გვიყვება სოფლის ყოველდღიური ხმები?', 'studio', 'გარემოს ხმების ჩაწერა ადგილობრივი ყოფის დოკუმენტირების ერთი გზაა. აუდიოდღიურისთვის შეარჩიეთ ერთი სივრცე და ჩაინიშნეთ დრო, ადგილი და მოსმენილი დეტალები.'],
+  ['region', 'დედოფლისწყარო', 'როგორ დავგეგმოთ ვიზიტი ვაშლოვანში?', 'hereti', 'მარშრუტის დაგეგმვისას გადაამოწმეთ შესვლის პირობები, ამინდი და გადაადგილების წესები დაცული ტერიტორიების ადმინისტრაციასთან. წინასწარ მოიმარაგეთ წყალი და გაითვალისწინეთ მგზავრობის ხანგრძლივობა.']
+]
+const regionalIds = regionalStories.map((_, i) => 'hereti-region0' + (i + 1))
+const heretiMetadata = new Map<string, HeretiStory>(
+  [...regionalIds, 'hereti-1', 'hereti-2', 'hereti-3', 'hereti-4', 'hereti-5', 'hereti-6'].map((id, i) => [
+    id, { municipality: regionalStories[i]?.[1], publishedAt: new Date(Date.UTC(2025, 4, 17, 10 - i)).toISOString(), author: 'სადემონსტრაციო რედაქცია' }
+  ])
+)
 
 const featuredCategories: Record<BrandId, Category[]> = {
   hereti: ['region', 'society', 'region'], tbilisi: ['society', 'culture', 'music'],
@@ -35,7 +56,10 @@ const seedArticles: Article[] = brandIds.flatMap(brand => [
     id: brand + '-' + (i + 1), brand, category: featuredCategories[brand][i],
     title: card.title, image: card.image, body: card.description, published: true
   })),
-  ...extraArticles[brand].map(([category, title, image, body], i) => ({ id: brand + '-' + (i + 4), brand, category, title, image, body, published: true }))
+  ...extraArticles[brand].map(([category, title, image, body], i) => ({ id: brand + '-' + (i + 4), brand, category, title, image, body, published: true })),
+  ...(brand === 'hereti' ? regionalStories.map(([category, , title, image, body], i) => ({
+    id: regionalIds[i], brand, category, title, image, body, published: true
+  })) : [])
 ])
 const articleHref = (article: Article) => '#' + article.brand + '/article/' + article.id
 function articlesFor(brand: BrandId, published = true) {

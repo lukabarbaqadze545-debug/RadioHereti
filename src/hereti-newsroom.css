@@ -1,0 +1,178 @@
+[data-theme="hereti"] {
+  --paper: #f8f6f2;
+  --surface: #fffdfa;
+  --mast: var(--surface);
+  --soft: #f1ebe3;
+  --line: #e2d8cf;
+}
+
+[data-theme="hereti"] .station-inner { min-height: 70px; }
+[data-theme="hereti"] .station-ad { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+[data-theme="hereti"] .station-ad:hover { background: var(--accent-ink); }
+[data-theme="hereti"] .station-brand small { color: var(--accent-ink); font-size: 13px; font-weight: 700; }
+
+.hereti-radio-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-block: 18px 24px;
+  padding: 10px 16px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--soft);
+}
+.hereti-radio-strip > div { display: grid; flex: 1; }
+.hereti-radio-strip strong { font-size: 17px; }
+.hereti-radio-strip > div span { color: var(--muted); font-size: 13px; }
+.hereti-radio-strip .text-link { min-height: 44px; }
+.hereti-radio-strip .button { min-width: 154px; }
+
+.hereti-front { padding-bottom: 22px; }
+.hereti-front h1 { font: 700 clamp(26px, 4vw, 47px)/1.22 var(--serif); }
+.hereti-front .section-title { border-bottom: 2px solid var(--ink); }
+.hereti-front-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1.05fr); gap: 17px; }
+.hereti-front-grid .story { border-radius: 3px; }
+.hereti-secondary { display: grid; gap: 13px; }
+.hereti-secondary:empty { display: none; }
+.hereti-lead { align-self: stretch; }
+.hereti-lead .story-image { aspect-ratio: 1.67; }
+.hereti-lead .story-body { padding-bottom: 8px; }
+.hereti-lead .story-title { font: 700 clamp(25px, 3vw, 38px)/1.25 var(--serif); }
+.hereti-lead-summary { color: var(--muted); padding: 0 16px 17px; font-size: 15px; }
+.hereti-secondary .story-image { aspect-ratio: 2.22; }
+.hereti-secondary .story-title { font-size: clamp(16px, 1.55vw, 20px); }
+[data-theme="hereti"] .story-body { grid-template-columns: minmax(0, 1fr) auto; }
+[data-theme="hereti"] .story-title { overflow-wrap: anywhere; }
+.hereti-latest { min-width: 0; border-top: 3px solid var(--accent); background: var(--surface); padding: 12px 15px 14px; }
+.hereti-latest .section-title { padding-bottom: 7px; border-bottom: 1px solid var(--line); margin-bottom: 0; }
+.hereti-latest .section-title h2 { font-size: 23px; }
+.hereti-latest ol { list-style: none; margin: 0 0 8px; padding: 0; }
+.hereti-latest li + li { border-top: 1px solid var(--line); }
+.hereti-latest li a { display: grid; gap: 3px; padding-block: 8px; line-height: 1.45; }
+.hereti-latest li small { color: var(--accent-ink); font-weight: 700; }
+.hereti-latest a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+
+.hereti-commercial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 15px 19px;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  border-radius: 4px;
+}
+.hereti-commercial h2 { font: 700 clamp(21px, 2.4vw, 28px)/1.3 var(--serif); }
+.hereti-commercial p { margin-top: 4px; }
+.hereti-commercial .button { flex-shrink: 0; }
+.hereti-ad-targets { border-inline-start: 3px solid var(--accent); padding: 10px 14px; background: var(--surface); }
+.hereti-ad-targets p { margin-top: 5px; }
+.hereti-archive.content-section { padding-block: 30px; }
+.hereti-archive .discovery { display: grid; gap: 12px; }
+.hereti-archive .discovery-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 12px; }
+.hereti-archive .content-search { width: 100%; font-weight: 700; }
+.hereti-archive .category-nav button { min-height: 40px; }
+.hereti-archive .category-nav button[aria-pressed="true"] { border-color: var(--accent-ink); font-weight: 700; }
+
+[data-theme="hereti"] .editorial-page { padding-top: 24px; }
+[data-theme="hereti"] .article-detail { max-width: 740px; }
+[data-theme="hereti"] .article-detail h1 { line-height: 1.24; letter-spacing: 0; }
+[data-theme="hereti"] .article-photo { height: auto; }
+.hereti-credits { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+.hereti-credits .text-link { min-height: 40px; }
+.hereti-related { margin-top: 32px; }
+
+.hereti-quiz-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.hereti-quiz-cards > article { display: flex; flex-direction: column; align-items: start; gap: 7px; }
+.hereti-quiz-cards h3 { flex: 1; font-size: clamp(16px, 1.8vw, 22px); line-height: 1.35; }
+.hereti-quiz-form { padding: 15px clamp(14px, 4vw, 28px) 21px; }
+.hereti-quiz-form fieldset { min-width: 0; border: 0; padding: 0; margin: 0 0 16px; }
+.hereti-quiz-form legend { font-weight: 700; padding: 0; margin-bottom: 4px; }
+.hereti-quiz-form label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 5px 8px;
+  margin-top: 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.hereti-quiz-form label:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
+[data-theme="hereti"] :is(.hereti-quiz-form, .interaction-card) input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  padding: 0;
+  margin: 2px 0 0;
+  flex: 0 0 16px;
+  accent-color: var(--accent-ink);
+}
+.hereti-quiz-form ol { margin: 0 0 14px; padding-inline-start: 23px; }
+.hereti-quiz-form li + li { margin-top: 8px; }
+.hereti-audio-archive { margin-top: 16px; padding: 12px 15px; border: 1px solid var(--line); background: var(--surface); }
+.hereti-audio-archive p { color: var(--muted); font-size: 13px; margin-block: 4px 8px; }
+.hereti-audio-archive audio { width: min(100%, 340px); display: block; }
+
+#ad-municipality-field[hidden] { display: none; }
+#ad-municipality-note { color: var(--muted); font-size: 11px; font-weight: 400; }
+.campaign-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; text-align: start; margin-top: 8px; padding: 8px 0 0; border-top: 1px solid var(--line); }
+.campaign-summary dt { color: var(--muted); font-size: 11px; }
+.campaign-summary dd { font-size: 13px; font-weight: 700; }
+
+.hereti-dock { position: fixed; inset: auto 0 0; z-index: 4; background: var(--player); padding-bottom: env(safe-area-inset-bottom); border-top: 1px solid #a46a78; }
+.hereti-dock .player { min-height: 64px; padding: 6px 0; border: 0; box-shadow: none; }
+.hereti-dock .play-main { width: 44px; height: 44px; background: #edafbf; color: #351620; }
+.hereti-dock .play-main:hover { background: #f7c7d3; }
+.hereti-dock .track-status { line-height: 1.3; }
+.hereti-dock .volume { min-height: 44px; }
+.hereti-dock .waveform i { animation: none; }
+#app:has(.hereti-dock) { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+[data-theme="hereti"] .notice { bottom: calc(75px + env(safe-area-inset-bottom)); }
+#app:has(.hereti-dock) :focus-visible { scroll-margin-bottom: 76px; }
+
+@media (max-width: 900px) {
+  .hereti-front-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .hereti-latest { grid-column: 1 / -1; }
+  .hereti-latest ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .hereti-latest li:nth-child(2) { border-top: 0; }
+}
+@media (max-width: 740px) {
+  [data-theme="hereti"] .mobile-menu { display: grid; width: 42px; min-height: 44px; }
+  [data-theme="hereti"] .site-nav {
+    display: none; position: absolute; top: 100%; inset-inline: 0; justify-content: center;
+    flex-wrap: wrap; background: var(--mast); padding: 8px 12px; border-bottom: 1px solid var(--line);
+  }
+  [data-theme="hereti"] .site-nav.open { display: flex; }
+  [data-theme="hereti"] .site-nav a { padding-block: 10px; }
+  .hereti-dock .player { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 9px; }
+  .hereti-dock .waveform { display: none; }
+  .hereti-quiz-cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 580px) {
+  [data-theme="hereti"] .network-inner { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-theme="hereti"] :is(.network-home, .network-admin) { white-space: normal; }
+  [data-theme="hereti"] :is(.network-home, .network-admin) svg { flex-shrink: 0; }
+  [data-theme="hereti"] .network-links { flex-wrap: wrap; }
+  [data-theme="hereti"] .station-brand { min-width: 0; flex-shrink: 1; }
+  [data-theme="hereti"] .station-ad { min-height: 44px; }
+  .hereti-radio-strip { flex-wrap: wrap; gap: 4px 10px; padding: 8px 10px; margin-block: 12px 16px; }
+  .hereti-radio-strip > div { flex: 1 0 100%; }
+  .hereti-radio-strip .button { min-width: 0; }
+  .hereti-front .section-title { flex-wrap: wrap; }
+  .hereti-front-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .hereti-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hereti-secondary .story-icon { display: none; }
+  .hereti-secondary .story-body { grid-template-columns: minmax(0, 1fr); }
+  .hereti-latest ol { grid-template-columns: minmax(0, 1fr); }
+  .hereti-latest li:nth-child(2) { border-top: 1px solid var(--line); }
+  .hereti-commercial { flex-wrap: wrap; }
+  .hereti-archive .discovery-fields { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .hereti-archive .content-search :is(input, select) { min-width: 0; font-size: 16px; }
+  [data-theme="hereti"] .format-grid .format-option { padding: 10px; }
+  [data-theme="hereti"] .ad-preview .waveform i:nth-child(n+14) { display: none; }
+  [data-theme="hereti"] .ad-form .fields-grid label:has(select) { grid-column: 1 / -1; }
+  [data-theme="hereti"] .ad-form :is(select, input[type="number"]) { min-width: 0; font-size: 16px; }
+  [data-theme="hereti"] .quote-title { flex-wrap: wrap; }
+  .hereti-dock .volume .bare { width: 40px; }
+  .hereti-dock .volume input { width: clamp(42px, 12vw, 62px); }
+}
