@@ -5,10 +5,10 @@ type RequestTransfer = {
 }
 
 function exportRequest(order: Order): RequestTransfer {
-  const { id, created, brand, goal, region, days, budget, channels, quote, advertiser } = order
+  const { id, created, brand, goal, region, days, budget, channels, quote, advertiser, municipality } = order
   return {
     version: 1,
-    request: { id, created, brand, advertiser, goal, region, days, budget, channels, tariff: { name: quote.name, daily: quote.daily } }
+    request: { id, created, brand, advertiser, municipality, goal, region, days, budget, channels, tariff: { name: quote.name, daily: quote.daily } }
   }
 }
 
