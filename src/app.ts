@@ -215,7 +215,7 @@ function adForm(brand: BrandId) {
       <label>კამპანიის მიზანი<select name="goal">${goals.map(goal => option(goal)).join('')}</select></label>
       <label>სამიზნე რეგიონი<select name="region">${regions.map(region => option(region, region, brief!.region)).join('')}</select></label>
       ${brand === 'hereti' ? `<label id="ad-municipality-field">მუნიციპალიტეტი<select name="municipality" aria-describedby="ad-municipality-note">${option('', 'მთელი კახეთი')}${municipalities.map(name => option(name)).join('')}</select>
-        <small id="ad-municipality-note">მუნიციპალიტეტი ჩანს ამ წინასწარ შეთავაზებაში. Ads Manager-ში გადადის რეგიონი — კახეთი.</small></label>` : ''}
+        <small id="ad-municipality-note">არჩეული მუნიციპალიტეტი გადაეცემა Ads Manager-ს.</small></label>` : ''}
       <label>სატესტო ბიუჯეტი (₾)<input name="budget" type="number" min="1" max="1000000" step="1" value="${brief.budget}" required></label>
       <label>ხანგრძლივობა (დღე)<input name="days" type="number" min="1" max="90" step="1" value="${brief.days}" required></label>
     </div>
@@ -233,11 +233,13 @@ function readBrief(form: HTMLFormElement, brand: BrandId): Brief | undefined {
   if (!chosen.length || Array.from(form.querySelectorAll('input')).some(input => !input.validity.valid)) return
   const advertiser = fd.get('advertiser') as Advertiser
   if (!Object.hasOwn(advertisers, advertiser)) return
-  return { brand, advertiser, goal: fd.get('goal') as Goal, region: fd.get('region') as Region, days: Number(fd.get('days')), budget: Number(fd.get('budget')), channels: chosen }
+  const region = fd.get('region') as Region
+  const selected = fd.get('municipality') as Municipality
+  const municipality = brand === 'hereti' && region === 'კახეთი' && municipalities.includes(selected) ? selected : undefined
+  return { brand, advertiser, municipality, goal: fd.get('goal') as Goal, region, days: Number(fd.get('days')), budget: Number(fd.get('budget')), channels: chosen }
 }
-function campaignSummary(current: Brief, form: HTMLFormElement) {
-  const municipality = form.querySelector<HTMLSelectElement>('[name="municipality"]')?.value as Municipality | undefined
-  const locality = current.region === 'კახეთი' && municipality && municipalities.includes(municipality) ? ' · ' + municipality : ''
+function campaignSummary(current: Brief) {
+  const locality = current.municipality ? ' · ' + current.municipality : ''
   return `<dl class="campaign-summary"><div><dt>მიზანი</dt><dd>${current.goal}</dd></div>
     <div><dt>სამიზნე აუდიტორია</dt><dd>${current.region}${locality}</dd></div>
     <div><dt>პერიოდი · ბიუჯეტი</dt><dd>${current.days} დღე · ${money(current.budget)}</dd></div>
@@ -265,7 +267,7 @@ function renderQuote() {
   target.innerHTML = `<div class="quote-title"><div><small>რეკომენდებული სატესტო პაკეტი</small><strong>${escapeHtml(quote.name)}</strong></div><b>${money(quote.cost)}</b></div>
     <p>${escapeHtml(tariffs[quote.key].description)}</p>
     <p class="quote-details">ილუსტრაციული ფასი · ${money(quote.daily)} დღეში × ${current.days} დღე × ${quote.regionFactor} (რეგიონი) × ${quote.goalFactor} (მიზანი)${quote.fmBrands.length ? ` · FM: ${quote.fmBrands.map(id => brands[id].short).join(', ')}` : ''}</p>
-    ${current.brand === 'hereti' ? campaignSummary(current, form) : ''}
+    ${current.brand === 'hereti' ? campaignSummary(current) : ''}
     <p class="${quote.within ? 'within' : 'over'}">${icon(quote.within ? 'check' : 'ad', 15)} ${quote.within ? 'შეესაბამება შენს ბიუჯეტს' : `ბიუჯეტს აჭარბებს ${money(quote.cost - current.budget)}-ით. შეცვალე ბიუჯეტი, დღეები ან არხები.`}</p>`
   submit.disabled = !quote.within
 }
@@ -280,7 +282,7 @@ function sendRequest(form: HTMLFormElement) {
   openModal(`<div class="modal-head success">${modalClose()}<div class="success-icon">${icon('check', 31)}</div>${demoTag()}
     <h2 id="modal-title">სატესტო მოთხოვნა შექმნილია</h2>
     <p><strong>${order.id}</strong> · ${brands[current.brand].name}<br>${escapeHtml(quote.name)} · ${money(quote.cost)} · სატესტო</p>
-    ${current.brand === 'hereti' ? campaignSummary(current, form) : ''}
+    ${current.brand === 'hereti' ? campaignSummary(current) : ''}
     ${!storageAvailable ? '<p>ბრაუზერის შენახვა მიუწვდომელია. ჩანაწერი ხელმისაწვდომია გვერდის განახლებამდე.</p>' : ''}
     <div class="form-end"><a class="button primary" href="${requestDestination(order)}" data-close>მოთხოვნის ნახვა პანელში ${icon('arrows', 17)}</a><button type="button" class="button button-outline" data-export="${order.id}">JSON ჩამოტვირთვა</button></div>
   </div>`)
